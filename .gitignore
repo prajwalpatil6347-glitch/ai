@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+storage/*.db
+storage/vault/*
+storage/encrypted/*
+storage/redacted/*
+storage/temporary/*
+!storage/encrypted/.gitkeep
+!storage/temporary/.gitkeep
