@@ -166,6 +166,29 @@ npm run build
 
 ---
 
+## Quick Launch on Any Laptop (Windows, macOS, Linux)
+
+### Option A: 1-Command Single-Server Launch (Works on Localhost & LAN)
+The FastAPI backend serves the built React app directly on port `8000` so you only need one command:
+
+- **Windows**:
+  ```powershell
+  .\start.ps1
+  ```
+- **macOS / Linux**:
+  ```bash
+  chmod +x start.sh
+  ./start.sh
+  ```
+Then open `http://127.0.0.1:8000` on your laptop (or `http://<your-lan-ip>:8000` from another laptop on the same Wi-Fi).
+
+### Option B: Permanent Public Link (Deploy to Any Laptop Anywhere)
+This repository includes a production `Dockerfile` and `render.yaml` Blueprint. Deploy directly from GitHub to get a permanent `https://...` link:
+
+- **1-Click Render Deploy**: `https://render.com/deploy?repo=https://github.com/prajwalpatil6347-glitch/ai`
+
+---
+
 ## PostgreSQL & Production Deployment Notes
 
 1. Set `APP_ENV=production`, `DEBUG=false`, and a strong PostgreSQL URL in `.env`:

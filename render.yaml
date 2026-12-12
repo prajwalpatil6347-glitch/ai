@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: smart-privacy-document-protector
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: MASTER_ENCRYPTION_KEY
+        generateValue: true
+      - key: ENABLE_OCR_FALLBACK
+        value: "true"
+      - key: CORS_ORIGINS
+        value: "*"

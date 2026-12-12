@@ -57,18 +57,25 @@ class Settings(BaseSettings):
         return self.MAX_UPLOAD_SIZE_MB * 1024 * 1024
 
     def ensure_directories(self) -> None:
-        for path_str in (
-            self.STORAGE_DIR,
-            self.ENCRYPTED_STORAGE_DIR,
-            self.TEMP_STORAGE_DIR,
-            self.VAULT_STORAGE_DIR,
-            self.REDACTED_STORAGE_DIR,
+        for attr in (
+            "STORAGE_DIR",
+            "ENCRYPTED_STORAGE_DIR",
+            "TEMP_STORAGE_DIR",
+            "VAULT_STORAGE_DIR",
+            "REDACTED_STORAGE_DIR",
         ):
-            os.makedirs(path_str, exist_ok=True)
+            p = Path(getattr(self, attr))
+            if not p.is_absolute():
+                p = (BASE_DIR / p).resolve()
+                setattr(self, attr, str(p))
+            os.makedirs(p, exist_ok=True)
 
 
 @lru_cache
 def get_settings() -> Settings:
     settings = Settings()
+    if settings.DATABASE_URL.startswith("sqlite:///./"):
+        rel = settings.DATABASE_URL.replace("sqlite:///./", "", 1)
+        settings.DATABASE_URL = f"sqlite:///{(BASE_DIR / rel).resolve().as_posix()}"
     settings.ensure_directories()
     return settings
