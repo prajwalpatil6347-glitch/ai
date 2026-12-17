@@ -142,6 +142,7 @@ class SensitiveEntity(Base):
     line_number = Column(Integer, nullable=False, default=1)
     context_snippet = Column(Text, nullable=True)
     detection_source = Column(String(50), nullable=False, default="regex")
+    bbox = Column(JSON, nullable=True)
     review_status = Column(String(30), nullable=False, default="pending")  # pending, confirmed, false_positive, redacted
     is_selected_for_redaction = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow)
@@ -163,6 +164,8 @@ class RedactionRecord(Base):
     output_filename = Column(String(255), nullable=False)
     output_file_path = Column(String(500), nullable=False)
     verified_unrecoverable = Column(Boolean, nullable=False, default=True)
+    pages_processed = Column(Integer, nullable=False, default=1)
+    verification_details = Column(JSON, nullable=False, default=dict)
     created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow)
 
     document = relationship("Document", back_populates="redactions")

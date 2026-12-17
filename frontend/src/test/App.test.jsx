@@ -104,4 +104,72 @@ describe('Smart Privacy Document Protector Frontend', () => {
     renderAt('/dashboard');
     expect(await screen.findByText(/Sign in to your encrypted document vault/i)).toBeInTheDocument();
   });
+
+  it('renders Smart Redaction Studio with Auto Detect & Hide button and masked entity table', async () => {
+    localStorage.setItem('access_token', 'tok123');
+    api.get.mockImplementation((url) => {
+      if (url === '/auth/me') {
+        return Promise.resolve({
+          data: {
+            id: 1,
+            email: 'user@test.com',
+            username: 'tester',
+            full_name: 'Test User',
+            role: 'user',
+            theme_preference: 'dark',
+            custom_sensitive_patterns: [],
+          },
+        });
+      }
+      if (url === '/documents') {
+        return Promise.resolve({
+          data: [
+            {
+              id: 7,
+              title: 'Employee_Details',
+              original_filename: 'Employee_Details.pdf',
+              file_type: 'pdf',
+              is_encrypted: false,
+            },
+          ],
+        });
+      }
+      if (url === '/documents/7') {
+        return Promise.resolve({
+          data: { id: 7, title: 'Employee_Details', file_type: 'pdf', is_encrypted: false },
+        });
+      }
+      if (url === '/documents/7/scans') {
+        return Promise.resolve({
+          data: [
+            {
+              id: 11,
+              entities: [
+                {
+                  id: 101,
+                  category: 'AADHAAR',
+                  masked_value: '4567XXXXXXXX',
+                  page_number: 1,
+                  confidence_score: 0.97,
+                  review_status: 'pending',
+                },
+              ],
+            },
+          ],
+        });
+      }
+      if (url === '/documents/7/redactions') {
+        return Promise.resolve({ data: [] });
+      }
+      if (url === '/notifications/unread-count') {
+        return Promise.resolve({ data: { unread_count: 0 } });
+      }
+      return Promise.resolve({ data: [] });
+    });
+
+    renderAt('/redaction?doc=7');
+    expect(await screen.findByText(/AUTO DETECT & HIDE ALL SENSITIVE INFORMATION/i)).toBeInTheDocument();
+    expect(await screen.findByText('4567XXXXXXXX')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Upload PDF/i })).toBeInTheDocument();
+  });
 });

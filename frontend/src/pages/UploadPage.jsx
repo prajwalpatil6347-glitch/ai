@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, FileSearch, FileUp, ShieldCheck, UploadCloud } from 'lucide-react';
+import { CheckCircle2, FileSearch, FileUp, Scissors, ShieldCheck, UploadCloud } from 'lucide-react';
 import api, { extractApiError } from '../services/api';
 import { useToast } from '../context/ToastContext';
 
@@ -12,6 +12,7 @@ export default function UploadPage() {
 
   const [file, setFile] = useState(null);
   const [title, setTitle] = useState('');
+  const [autoProtect, setAutoProtect] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadedDoc, setUploadedDoc] = useState(null);
   const [error, setError] = useState('');
@@ -45,7 +46,20 @@ export default function UploadPage() {
       const res = await api.post('/documents/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      setUploadedDoc(res.data);
+      const doc = res.data;
+      setUploadedDoc(doc);
+
+      if (autoProtect) {
+        addToast('Uploaded! Running automatic AI PII detection & permanent redaction...', 'info');
+        await api.post(`/documents/${doc.id}/auto-redact`, {
+          replacement_style: 'black_box',
+          target_format: 'pdf',
+          rescan: true,
+        });
+        navigate(`/redaction?doc=${doc.id}`);
+        return;
+      }
+
       addToast('Document uploaded and validated successfully.', 'success');
     } catch (err) {
       setError(extractApiError(err, 'Upload failed.'));
@@ -109,13 +123,28 @@ export default function UploadPage() {
           />
         </div>
 
+        <label className="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={autoProtect}
+            onChange={(e) => setAutoProtect(e.target.checked)}
+          />
+          Automatically detect & hide all sensitive information immediately after upload
+        </label>
+
         <button
           type="submit"
           disabled={uploading || !file}
           className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
         >
           <FileUp className="h-4 w-4" />
-          {uploading ? 'Validating & Uploading...' : 'Upload to Secure Vault'}
+          {uploading
+            ? autoProtect
+              ? 'Uploading & Auto-Redacting...'
+              : 'Validating & Uploading...'
+            : autoProtect
+            ? 'Upload & Auto-Protect PDF'
+            : 'Upload to Secure Vault'}
         </button>
       </form>
 
@@ -130,7 +159,13 @@ export default function UploadPage() {
               </p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => navigate(`/redaction?doc=${uploadedDoc.id}`)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold"
+            >
+              <Scissors className="h-4 w-4" /> Auto-Redact Studio
+            </button>
             <button
               onClick={() => navigate(`/scanner?doc=${uploadedDoc.id}`)}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"

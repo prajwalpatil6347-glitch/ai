@@ -163,6 +163,7 @@ class SensitiveEntityOut(BaseModel):
     line_number: int
     context_snippet: Optional[str] = None
     detection_source: str
+    bbox: Optional[List[float]] = None
     review_status: str
     is_selected_for_redaction: bool
 
@@ -207,6 +208,17 @@ class RedactionApplyRequest(BaseModel):
     categories: Optional[List[str]] = None
     target_format: str = Field(default="pdf", pattern=r"^(pdf|docx|txt)$")
     replacement_text: str = Field(default="[REDACTED]", min_length=1, max_length=40)
+    replacement_style: str = Field(default="redacted_text", pattern=r"^(redacted_text|black_box)$")
+
+
+class AutoRedactRequest(BaseModel):
+    categories: Optional[List[str]] = None
+    entity_ids: Optional[List[int]] = None
+    manual_terms: List[str] = Field(default_factory=list)
+    replacement_text: str = Field(default="[REDACTED]", min_length=1, max_length=40)
+    replacement_style: str = Field(default="black_box", pattern=r"^(redacted_text|black_box)$")
+    target_format: str = Field(default="pdf", pattern=r"^(pdf|docx|txt)$")
+    rescan: bool = False
 
 
 class RedactionRecordOut(BaseModel):
@@ -220,6 +232,8 @@ class RedactionRecordOut(BaseModel):
     target_format: str
     output_filename: str
     verified_unrecoverable: bool
+    pages_processed: int = 1
+    verification_details: Dict[str, Any] = {}
     created_at: datetime
 
 

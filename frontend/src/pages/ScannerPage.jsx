@@ -362,7 +362,7 @@ export default function ScannerPage() {
                 <thead className="bg-slate-50 dark:bg-slate-900 uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Detected Value</th>
+                    <th className="px-4 py-3">Detected Value (Masked)</th>
                     <th className="px-4 py-3">Location</th>
                     <th className="px-4 py-3">Confidence</th>
                     <th className="px-4 py-3">Source</th>
@@ -374,7 +374,7 @@ export default function ScannerPage() {
                   {latestScan.entities?.map((ent) => (
                     <tr key={ent.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/50">
                       <td className="px-4 py-3 font-semibold text-cyan-500">{ent.category}</td>
-                      <td className="px-4 py-3 font-mono">{ent.original_value}</td>
+                      <td className="px-4 py-3 font-mono">{ent.masked_value}</td>
                       <td className="px-4 py-3 text-slate-500">
                         Page {ent.page_number}, Line {ent.line_number}
                       </td>
